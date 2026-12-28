@@ -202,7 +202,7 @@ fi
 if [[ "$dry_run" == false && ${#ordered_ids[@]} -gt 0 ]]; then
     if [[ "$apply" == false ]]; then
         printf "\nApply the uploaded filters to existing messages? [y/N] "
-        read -r apply_answer
+        read -r apply_answer || { apply_answer=""; printf "\n"; }
         [[ "$apply_answer" == [yY] ]] && apply=true
     fi
 

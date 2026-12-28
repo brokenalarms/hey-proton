@@ -37,7 +37,7 @@ if allof(
     "X-Simplelogin-Envelope-To",
     "X-Original-To"
   ] [
-    {{alias-patterns.txt string expansion}}
+    "^([a-zA-Z0-9-]{1,})\\.([a-zA-Z]{1,})(\\.[a-zA-Z]{1,})?@({{alias-domains.txt regex alternation}})$"
   ]
 ) {
   # match 0 is whole string

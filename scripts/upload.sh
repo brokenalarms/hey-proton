@@ -59,6 +59,25 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# ============================================================
+# Refuse placeholder private data
+# ============================================================
+
+# Filters built from a missing, empty or example list would replace the live
+# ones with rules that match none of your real addresses.
+private_dir="${PRIVATE_DIR:-private}"
+for name in alias-domains.txt; do
+    list="$private_dir/$name"
+    if ! grep -q '[^[:space:]]' "$list" 2>/dev/null; then
+        printf "Error: %s is missing or empty. See private/README.md.\n" "$list" >&2
+        exit 1
+    fi
+    if cmp -s "$list" "private-examples/$name"; then
+        printf "Error: %s is still the example from private-examples/. Put your own entries in it.\n" "$list" >&2
+        exit 1
+    fi
+done
+
 require_api_dependencies
 
 load_credentials

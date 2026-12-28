@@ -20,7 +20,7 @@ fail() { printf "FAIL  %s\n" "$1"; fail=$((fail + 1)); (( FAIL_FAST )) && exit 1
 NEEDS_CLEANUP=()
 
 setup_fixtures() {
-    for src_name in "alias-patterns.txt" "address-patterns.txt"; do
+    for src_name in "alias-domains.txt"; do
         if [[ ! -f "private/$src_name" ]]; then
             cp "private-examples/$src_name" "private/$src_name"
             NEEDS_CLEANUP+=("private/$src_name")
@@ -141,6 +141,30 @@ for f in "$DIST"/hey-proton-*.sieve; do
             || fail "unexpire absent from $name (got $unexpire_count)"
     fi
 done
+
+# 11. Alias domains are joined into the alias regex with their dots escaped
+private_tmp=$(mktemp -d)
+printf "a.example\n\nb-c.example.org\n" > "$private_tmp/alias-domains.txt"
+printf "\n" | PRIVATE_DIR="$private_tmp" bash "$GENERATE" --no-paste > /dev/null 2>&1
+grep -qF '(\\.[a-zA-Z]{1,})?@(a\\.example|b-c\\.example\\.org)$"' "$DIST/hey-proton-03 - label decoration.sieve" \
+    && ok "alias domains joined into the alias regex, dots escaped, blank lines skipped" \
+    || fail "alias domains joined into the alias regex, dots escaped, blank lines skipped"
+grep -q "regex alternation" "$DIST"/hey-proton-*.sieve \
+    && fail "no regex alternation macro left unexpanded" \
+    || ok "no regex alternation macro left unexpanded"
+
+# 12. A missing private list stops the build
+rm -f "$private_tmp/alias-domains.txt" "$DIST"/hey-proton-*.sieve
+missing_output=$(printf "\n" | PRIVATE_DIR="$private_tmp" bash "$GENERATE" --no-paste 2>&1)
+missing_status=$?
+rm -rf "$private_tmp"
+[[ $missing_status -ne 0 && "$missing_output" == *"alias-domains.txt"* ]] \
+    && ok "missing alias-domains.txt stops the build and is named" \
+    || fail "missing alias-domains.txt stops the build and is named (status $missing_status)"
+count=$(ls "$DIST"/hey-proton-*.sieve 2>/dev/null | wc -l | tr -d ' ')
+[[ "$count" -eq 0 ]] \
+    && ok "no output written when a private list is missing" \
+    || fail "no output written when a private list is missing (got $count)"
 
 # ── summary───────────────────────────────────────────────────────────────────
 printf "\n%d passed, %d failed\n" "$pass" "$fail"

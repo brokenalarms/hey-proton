@@ -186,7 +186,7 @@ Renames and deletions are detected by ID against the pairs from the last sync, k
 
 Format for each text file is one entry per line. Refer to `/private-examples` for some starting examples.
 
-- `alias-patterns.txt` - regex patterns for structured email aliases where labelling information is encoded in the address (e.g. `company.category@domain.com`)
+- `alias-domains.txt` - the domains of your structured email aliases, one per line (e.g. `domain.com` for `company.category@domain.com`). Filter 03 labels mail from senders not yet in your contacts by the category in the alias. This is a fallback being phased out in favour of contact groups, so new aliases can stay category-free. `upload.sh` refuses to run while this file is missing, empty or still the example.
 
 ## Development
 

@@ -38,25 +38,28 @@ filter_files=(
 list_files=(
     "filters/shared/contact-groups.txt"
     "filters/shared/contact-groups.txt"
-    "private/alias-patterns.txt"
-    "private/address-patterns.txt"
 )
 
 # Array to store regex patterns
 regex_patterns=(
     '\{\{contact-groups\.txt list expansion( excluding (.*))?\}\}'
     '\{\{contact-groups\.txt fileinto expansion( excluding (.*))?\}\}'
-    '\{\{alias-patterns\.txt string expansion\}\}'
-    '\{\{address-patterns\.txt string expansion\}\}'
 )
 
 # Array to store corresponding function names
 expansion_functions=(
     "expand_contact_groups_list"
     "expand_contact_groups_fileinto"
-    "expand_to_string_syntax"
-    "expand_to_string_syntax"
 )
+
+private_dir="${PRIVATE_DIR:-private}"
+
+# Private lists joined into a regex alternation in place, e.g.
+# "@({{alias-domains.txt regex alternation}})$" becomes "@(a\\.com|b\\.io)$".
+private_list_files=(
+    "$private_dir/alias-domains.txt"
+)
+regex_alternation_pattern='\{\{([a-z-]+\.txt) regex alternation\}\}'
 
 # ============================================================
 # Helper functions
@@ -122,6 +125,14 @@ generate_expanded_lines() {
         return
     fi
 
+    if [[ $line =~ $regex_alternation_pattern ]]; then
+        local macro="${BASH_REMATCH[0]}"
+        local alternation
+        alternation=$(regex_alternation "$private_dir/${BASH_REMATCH[1]}")
+        printf "%s%s%s\n" "${line%%"$macro"*}" "$alternation" "${line#*"$macro"}"
+        return
+    fi
+
     # Iterate over the regex patterns and corresponding expansion functions
     for i in "${!regex_patterns[@]}"; do
         if [[ $line =~ ${regex_patterns[$i]} ]]; then
@@ -159,26 +170,8 @@ generate_expanded_lines() {
     printf "%s\n" "$line"
 }
 
-expand_to_string_syntax() {
-    wrap_print_and_clear_list_elements "\""
-}
-
-expand_to_matches_syntax() {
-    wrap_print_and_clear_list_elements "*" "\""
-}
-
-wrap_print_and_clear_list_elements() {
-    local surrounding_chars=("$@")
-
-    # Apply each surrounding character in sequence
-    for char in "${surrounding_chars[@]}"; do
-        for i in "${!list_elements[@]}"; do
-            list_elements[$i]="${char}${list_elements[$i]}${char}"
-        done
-    done
-
-    # Print and clear the list with leading whitespace
-    print_and_clear_list_elements
+regex_alternation() {
+    sed -e '/^[[:space:]]*$/d' -e 's/\./\\\\./g' "$1" | paste -sd '|' -
 }
 
 output_html_comment() {
@@ -272,7 +265,7 @@ copy_to_clipboard() {
 # read_list_elements runs inside a process substitution, so an exit there
 # only ends the subshell; check up front so a missing file stops the build.
 missing_list_files=""
-for f in "${list_files[@]}"; do
+for f in "${list_files[@]}" "${private_list_files[@]}"; do
     [[ -f "$f" ]] && continue
     [[ "$missing_list_files" == *"|$f|"* ]] && continue
     missing_list_files="${missing_list_files}|$f|"

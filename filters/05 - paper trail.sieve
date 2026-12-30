@@ -1,8 +1,7 @@
 # PAPER TRAIL
 # Things we need to have around for a while,
 # but don't need our attention by surfacing to inbox.
-# Nothing should end up here unless it is of limited value long-term:
-# e.g., we are happy with it expiring, because everything that goes here will.
+# Nothing in here expires.
 #
 # Rules
 # ANY match in here MUST:
@@ -67,8 +66,8 @@ if not anyof(
 
     fileinto "statements";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -109,8 +108,8 @@ if not anyof(
     fileinto "shopping";
     fileinto "returns";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -176,8 +175,8 @@ if not anyof(
 
     fileinto "tracking";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -275,8 +274,8 @@ if not anyof(
 
     fileinto "reservations";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;

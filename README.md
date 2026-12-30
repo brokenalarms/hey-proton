@@ -43,7 +43,7 @@ This email flow preserves your time and attention with concepts inspired by Hey,
 
 Most of what you recieve via email is a `receipt`, `statement`, `return`, `tracking` update or `transaction` that you would like to have on hand for a while, but usually don't need to review individually.
 
-Anything going into the `Paper Trail` is marked as seen and set to expire in 2 years, unless it has an attachment or is part of your personal `conversations`.
+Anything going into the `Paper Trail` is marked as seen and kept, with no expiry.
 
 ### Screening
 

@@ -1,8 +1,7 @@
 # PAPER TRAIL
 # Things we need to have around for a while,
 # but don't need our attention by surfacing to inbox.
-# Nothing should end up here unless it is of limited value long-term:
-# e.g., we are happy with it expiring, because everything that goes here will.
+# Nothing in here expires.
 #
 # Rules
 # ANY match in here MUST:
@@ -67,8 +66,8 @@ if not anyof(
 
     fileinto "statements";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -109,8 +108,8 @@ if not anyof(
     fileinto "shopping";
     fileinto "returns";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -176,8 +175,8 @@ if not anyof(
 
     fileinto "tracking";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -269,13 +268,14 @@ if not anyof(
 
     ".*(^|[^a-zA-Z0-9])reservations?([^a-zA-Z0-9]|$).*",
     ".*(^|[^a-zA-Z0-9])(booking|confirmation|itinerary|reservation|trip) (#|(id|number)([^a-zA-Z0-9]|$)).*",
+    ".*(^|[^a-zA-Z0-9])(booking|flight|itinerary|trip) (is |has been )?confirm(ed|ation)([^a-zA-Z0-9]|$).*",
     {{inline filters/shared/appointments.txt}}
   ] {
 
     fileinto "reservations";
 
-    expire "day" "${paper_trail_expiry_relative_days}";
-    fileinto "expiring";
+    # expire "day" "${paper_trail_expiry_relative_days}";
+    # fileinto "expiring";
     addflag "\\Seen";
     fileinto "Paper Trail";
     stop;
@@ -295,7 +295,7 @@ if not anyof(
       ".*(^|[^a-zA-Z0-9])your ride with([^a-zA-Z0-9]|$).*",
       ".*(^|[^a-zA-Z0-9])your Lyft bike ride([^a-zA-Z0-9]|$).*",
       # Paypal: "seller: $xxx.xx USD"
-      ".*:.{1,2}[0-9]{1,}\\.[0-9]{2,2}.*",
+      ".*:.{1,2}[0-9][0-9,]*\\.[0-9]{2,2}.*",
       # Storage - these are sent every month
       ".*(^|[^a-zA-Z0-9])safestor policy (auto-)?renew(al|ed)([^a-zA-Z0-9]|$).*",
       # Uber

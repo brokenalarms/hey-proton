@@ -124,6 +124,20 @@ if allof(
     {{inline filters/shared/conversations.txt}}
 ]) {
 
+  # ALERTS - rate changes
+  # Public Storage - "your monthly rate has changed". Needs action, so never expires.
+  # Comes before reviews, which would take "rate" as a request to rate something.
+  if header :comparator "i;unicode-casemap" :regex "Subject" [
+    ".*(^|[^a-zA-Z0-9])rates? (adjust(ed|ment)|chang(e|ed|es|ing)|has|have|increas(e|ed|es|ing)|is|are|notice|will)([^a-zA-Z0-9]|$).*"
+  ] {
+    fileinto "alerts";
+    if string :comparator "i;ascii-numeric" :value "ge" "${received_julian_day}" "${migration_julian_day}" {
+      fileinto "needs admin";
+      fileinto "inbox";
+    }
+    stop;
+  }
+
   # ALERTS - reviews, basket prompts
   # Although these are generally wanted, we surface them as alerts so we can unsubscribe and delete.
   # Expire on a longer horizon than cart reminders and marketing noise below,
